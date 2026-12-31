@@ -246,6 +246,7 @@ td img{width:64px; height:64px; object-fit:cover; border-radius:10px}
       <div class="logo">12</div>
       <div class="who"><b id="h-name">—</b><span id="h-role">—</span></div>
       <span class="streak" id="h-streak">🔥 0</span>
+      <button class="hbtn" id="h-pw" title="Password">🔑</button>
       <button class="hbtn" id="h-lang">EN</button>
       <button class="hbtn" id="h-out" title="Sign out">⏻</button>
       <div class="ring">
@@ -477,13 +478,14 @@ function render() {
   $("#h-ring").setAttribute("stroke-dasharray", C);
   $("#h-ring").setAttribute("stroke-dashoffset", C - (C * pct) / 100);
   const tl = tabs();
-  if (TAB !== "athlete" && !tl.some(([k]) => k === TAB)) TAB = tl[0][0];
+  if (!["athlete", "password"].includes(TAB) && !tl.some(([k]) => k === TAB)) TAB = tl[0][0];
   $("#tabs").innerHTML = tl.map(([k, label]) => `<button data-tab="${k}" aria-pressed="${TAB === k}">${esc(label)}</button>`).join("");
   const R = window.__PLAN__ || {};
   const map = {
     today: () => vToday(), progress: () => vProgress(),
     food: () => R.vFood(), training: () => R.vTraining(), recipes: () => R.vRecipes(), guide: () => R.vGuide(),
     coach: () => R.vCoach(), athletes: () => R.vAthletes(), admin: () => R.vAdmin(), athlete: () => R.vAthlete(),
+    password: () => R.vPassword(),
   };
   try { $("#view").innerHTML = (map[TAB] || map.today)(); }
   catch (err) { $("#view").innerHTML = '<div class="card"><b>Error</b><div class="dim">' + esc(err.message) + "</div></div>"; }
@@ -838,6 +840,26 @@ async function openAthlete(id) {
   A.render();
 }
 
+/* ---------------- my password ---------------- */
+function vPassword() {
+  return `<button class="btn ghost sm" data-tab="${A.PROF().role === "admin" ? "admin" : A.PROF().role === "coach" ? "athletes" : "today"}" style="margin-bottom:10px">← ${L("Back", "رجوع")}</button>
+  <div class="card accent">
+    <h2>${L("Change my password", "تغيير كلمة السر")}</h2>
+    <p class="dim">${L("Signed in as ", "داخل باسم ")}${esc(A.PROF().email)}</p>
+    <form id="pw-form">
+      <div class="field"><label>${L("Current password", "كلمة السر الحالية")}</label>
+        <input class="inp" id="pw-cur" type="password" autocomplete="current-password"></div>
+      <div class="field"><label>${L("New password (8 characters or more)", "كلمة السر الجديدة (٨ حروف على الأقل)")}</label>
+        <input class="inp" id="pw-new" type="password" autocomplete="new-password"></div>
+      <div class="field"><label>${L("Repeat the new password", "كرر كلمة السر الجديدة")}</label>
+        <input class="inp" id="pw-new2" type="password" autocomplete="new-password"></div>
+      <button class="btn" type="submit">${L("Save password", "حفظ كلمة السر")}</button>
+      <p class="msg" id="pw-msg"></p>
+    </form>
+    <p class="dim">${L("This is the same login as the weld calculator, so the new password works there too.", "ده نفس اللوجين بتاع الـ weld calculator، فكلمة السر الجديدة هتشتغل هناك كمان.")}</p>
+  </div>`;
+}
+
 /* ---------------- admin control board ---------------- */
 function statusTag(s) {
   const map = { approved: "lime", pending: "orange", revoked: "red" };
@@ -857,7 +879,8 @@ function adminAccounts() {
     return (rank[a.status] ?? 3) - (rank[b.status] ?? 3) || String(a.created_at).localeCompare(String(b.created_at));
   });
   return `<div class="card accent">
-    <h2>${L("Add an account", "إضافة حساب")}</h2>
+    <div class="spread"><h2>${L("Add an account", "إضافة حساب")}</h2>
+      <button class="btn ghost sm" data-tab="password">🔑 ${L("My password", "كلمة سري")}</button></div>
     <p class="dim">${L("The account works immediately with the password you get here. Copy it and send it to them.", "الحساب يشتغل على طول بكلمة السر اللي هتظهر هنا. انسخها وابعتها له.")}</p>
     <div class="grid" style="margin-top:8px">
       <input class="inp" id="nu-name" placeholder="${L("Full name", "الاسم")}">
@@ -1004,6 +1027,7 @@ document.addEventListener("click", async (e) => {
     if (e.target.id === "to-up" || e.target.id === "to-in") return swapForms(e.target.id === "to-up");
     if (e.target.id === "w-check") return recheck();
     if (e.target.id === "w-out" || e.target.id === "h-out") { await sb.auth.signOut(); location.reload(); return; }
+    if (e.target.id === "h-pw") { A.setTab("password"); return; }
     if (e.target.id === "h-lang") { A.setLang(A.LANG() === "ar" ? "en" : "ar"); return; }
     return;
   }
@@ -1187,6 +1211,23 @@ async function recheck() {
 
 document.addEventListener("submit", async (e) => {
   e.preventDefault();
+  if (e.target.id === "pw-form") {
+    const cur = $("#pw-cur").value, p1 = $("#pw-new").value, p2 = $("#pw-new2").value, msg = $("#pw-msg");
+    msg.className = "msg";
+    if (p1.length < 8) { msg.className = "msg bad"; msg.textContent = L("Use at least 8 characters.", "استخدم ٨ حروف على الأقل."); return; }
+    if (p1 !== p2) { msg.className = "msg bad"; msg.textContent = L("The two passwords are not the same.", "كلمتين السر مش زي بعض."); return; }
+    if (cur) {
+      const { error: e1 } = await sb.auth.signInWithPassword({ email: A.PROF().email, password: cur });
+      if (e1) { msg.className = "msg bad"; msg.textContent = L("The current password is not right.", "كلمة السر الحالية غلط."); return; }
+    }
+    const { error } = await sb.auth.updateUser({ password: p1 });
+    if (error) { msg.className = "msg bad"; msg.textContent = error.message; return; }
+    $("#pw-cur").value = ""; $("#pw-new").value = ""; $("#pw-new2").value = "";
+    msg.className = "msg good";
+    msg.textContent = L("Password changed. Use the new one next time you sign in.", "تم تغيير كلمة السر. استخدم الجديدة في الدخول الجاي.");
+    toast(L("Password changed", "تم تغيير كلمة السر"));
+    return;
+  }
   if (e.target.id === "form-in") {
     const btn = $("#in-btn"); btn.disabled = true; btn.textContent = L("Signing in...", "بيدخل...");
     await A.signIn($("#in-login").value.trim(), $("#in-pass").value);
@@ -1202,6 +1243,7 @@ document.addEventListener("submit", async (e) => {
   }
 });
 
+A.vPassword = vPassword;
 A.vCoach = vCoach; A.vAthletes = vAthletes; A.vAthlete = vAthlete; A.vAdmin = vAdmin;
 A.openAthlete = openAthlete;
 A.boot = A.boot || (() => {});
