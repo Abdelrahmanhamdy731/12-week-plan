@@ -477,7 +477,7 @@ function render() {
   $("#h-ring").setAttribute("stroke-dasharray", C);
   $("#h-ring").setAttribute("stroke-dashoffset", C - (C * pct) / 100);
   const tl = tabs();
-  if (!tl.some(([k]) => k === TAB)) TAB = tl[0][0];
+  if (TAB !== "athlete" && !tl.some(([k]) => k === TAB)) TAB = tl[0][0];
   $("#tabs").innerHTML = tl.map(([k, label]) => `<button data-tab="${k}" aria-pressed="${TAB === k}">${esc(label)}</button>`).join("");
   const R = window.__PLAN__ || {};
   const map = {
