@@ -698,11 +698,47 @@ function vRecipes() {
 }
 
 /* ---------------- guide ---------------- */
+
+const TIPS = [
+  ["Follow-up & contact", "المتابعة والتواصل", [
+    ["This number is the only contact for follow-up; the booking number is not for questions.", "الرقم ده هو رقم التواصل الوحيد للمتابعة، ورقم الحجز مش للاستفسارات."],
+    ["Available Saturday to Thursday. Friday is a day off: no questions, weigh-in or video that day, and replies come the next day.", "متاح من السبت للخميس. الجمعة إجازة: مفيش استفسارات ولا ميزان ولا فيديو يومها، والرد بييجي اليوم اللي بعده."],
+    ["Main follow-up appointment: day 7 to 9 (Wednesday).", "ميعاد المتابعة الأساسي: من يوم ٧ لـ ٩ (الأربعاء)."],
+    ["What you send at follow-up time: a digital scale reading or an InBody done fasted on an empty stomach, a 30-second video turning in four directions, 3 photos (face, back, side) in good light, and tape measurements in cm for chest, waist, thigh, arm and hip.", "اللي بتبعتله في ميعاد المتابعة: ميزان رقمي أو فحص InBody صايم على معدة فاضية، فيديو ٣٠ ثانية بتلف فيه في الأربع اتجاهات، ٣ صور (وش وظهر وجنب) في إضاءة كويسة، وقياسات بالمازورة بالسنتيمتر للصدر والخصر والفخذ والذراع والـ hip."],
+    ["Prepare them a day or two before and keep them on your phone.", "جهزهم قبل الميعاد بيوم أو يومين وسيبهم على تليفونك."],
+    ["Questions any time, replies daily. The weekly adjustments are built on your 7-day adherence.", "أسئلتك في أي وقت والرد يوميًا. التعديلات الأسبوعية بتتبني على مدى التزامك طول الـ٧ أيام."],
+  ]],
+  ["Daily report (7 a week)", "التقرير اليومي (٧ في الأسبوع)", [
+    ["A daily report message is required every day, 7 reports a week. Without them the weekly adjustments cannot be accurate.", "مطلوب منك رسالة تقرير يومي كل يوم، ٧ تقارير في الأسبوع. من غيرها التعديلات الأسبوعية مش بتتعمل بدقة."],
+    ["Include: the day and date; breakfast, lunch and dinner in grams; the training; cardio (minutes, treadmill speed, distance in km); fluids in litres; Himalayan salt in grams; sleep in hours; the supplements you took; plus a video of one of that day's exercises from the side.", "اكتب فيه: اليوم والتاريخ؛ الفطار والغداء والعشاء بالجرامات؛ التمرين؛ الكارديو (دقايق وسرعة التريد ميل والمسافة بالكيلو)؛ السوائل باللتر؛ ملح الهيمالايا بالجرام؛ النوم بالساعات؛ المكملات اللي خدتها؛ + فيديو لتمرينة من تمرينات اليوم من زاوية الجنب."],
+  ]],
+  ["Training week", "أسبوع التمرين", [
+    ["Order of the week: day 1 upper A + 2 ab exercises, day 2 lower A, day 3 rest, day 4 upper B + 2 abs, day 5 lower B, days 6 and 7 off.", "ترتيب الأسبوع: يوم ١ upper A + شكلين بطن، يوم ٢ lower A، يوم ٣ راحة، يوم ٤ upper B + شكلين بطن، يوم ٥ lower B، يوم ٦ و٧ راحة."],
+    ["Before training: 10 minutes of light walking, then warm-up. After: stretching, then 15 minutes on the treadmill at 5 km/h.", "قبل التمرين: ١٠ دقايق مشي خفيف ثم warm up. بعده: استريتشات ثم ١٥ دقيقة مشي على التريدميل سرعة ٥ كم/س."],
+    ["Pick a weight you can finish every rep of the set with at 100% clean form, heaviest set last. The range of motion matters more than the weight.", "اختار وزن تقدر تخلص بيه كل عدات المجموعة بأداء سليم ١٠٠٪، وأعلى وزن في آخر مجموعة. المهم المدى الحركي مش الوزن."],
+    ["Watch the exercise explanation before you start, once or twice at home, so the rest periods do not stretch out.", "اتفرج على شرح التمرين قبل ما تبدأ، مرة أو مرتين في البيت، عشان وقت الراحة ما يطولش."],
+    ["Drink freely during your normal training, but no water during ab work or cardio, and do not sit down mid-workout.", "اشرب براحتك في تمرينك العادي، بس مفيش مياه أثناء تمرين البطن أو الكارديو، وبلاش تقعد وسط التمرين."],
+    ["Abs: open the abs video on YouTube (about 8 exercises, each with its sets and reps) and pick 3 of them only.", "البطن: افتح فيديو البطن على يوتيوب (حوالي ٨ أشكال وكل شكل مكتوب عليه المجموعات والعدات) واختار ٣ أشكال بس."],
+  ]],
+  ["Food & drink", "الأكل والشرب", [
+    ["Weigh food after cooking.", "وزن الأكل بعد الطبخ."],
+    ["Alternatives: install Adobe Acrobat from Google Play or the App Store, open the nutrition PDF and tap the small black arrow on the right of each food item.", "البدائل: نزّل Adobe Acrobat من جوجل بلاي أو آب ستور، افتح ملف التغذية ودوس على السهم الأسود الصغير على يمين كل صنف."],
+    ["Free meal every 14 days.", "الوجبة الفري كل ١٤ يوم."],
+    ["Water: 4 to 6 litres a day, at least 2 of them during training.", "مياه: من ٤ لـ ٦ لتر يوميًا، منهم ٢ لتر على الأقل في التمرين."],
+    ["Salt: 10 g a day, and Himalayan salt is the best choice.", "ملح: ١٠ جرام يوميًا، وأحسن نوع ملح الهيمالايا."],
+    ["Snack: two fruits a day, one essential and the second only if you feel hungry or if you are heading for a slip off the diet.", "سناك: ثمرتين فاكهة في اليوم، واحدة أساسية والتانية بس لو حسيت بجوع أو لو فيه لخبطة وخروج عن الدايت."],
+    ["Sugar-free drinks: green or red tea, anise and herbs, fresh lemon and mint, ginger, cinnamon, Turkish coffee, Arabic coffee, espresso and black Nescafé, with one diet sugar packet a day.", "مشروبات من غير سكر: شاي أخضر أو أحمر، ينسون وأعشاب، ليمون ونعناع فريش، جنزبيل، قرفة، قهوة تركي، قهوة عربي، إسبريسو، ونسكافيه بلاك، ومعاهم باكت سكر دايت واحد باليوم."],
+  ]],
+];
+
 function vGuide() {
   return `
   <div class="card" style="border-color:#45301d;background:#1a1409">
     <b>${L("Check first:", "تنبيه:")}</b> ${L("With fatty liver, ask your doctor before taking Hydroxycut; it has been linked to liver injury. (Not from the PDF.)", "مع دهون الكبد، استشر طبيبك قبل تناول هيدروكسي كت لارتباطه بإصابة الكبد. (ليست من الملف)")}
   </div>
+  <h2 class="disp" style="font-size:18px;margin:16px 0 4px">${L("Recommendations & tips", "التوصيات والنصايح")}</h2>
+  ${TIPS.map(([enT, arT, lines]) => `<details><summary><b>${esc(L(enT, arT))}</b></summary>
+    <ul class="plain">${lines.map(([en, ar]) => `<li>${esc(L(en, ar))}</li>`).join("")}</ul></details>`).join("")}
   <h2 class="disp" style="font-size:18px;margin:16px 0 4px">${L("Supplements", "المكملات")}</h2>
   ${SUP.map((x) => `<div class="card" style="margin:6px 0">${esc(L(x[0], x[1]))}</div>`).join("")}
   <h2 class="disp" style="font-size:18px;margin:16px 0 4px">${L("Health notes", "التوصيات الصحية")}</h2>
