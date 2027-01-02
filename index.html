@@ -974,7 +974,7 @@ function cxBuzz(ms) { try { if (navigator.vibrate) navigator.vibrate(ms || 18); 
 /* ---------------- state ---------------- */
 const CX = {
   open: false, di: 0, ei: 0, set: 0, reps: 0, target: 12, sets: [12], pat: "press",
-  phase: "idle", started: false, paused: false, cyc: 0, lead: 0, restLeft: 0, restTotal: 90,
+  phase: "idle", started: false, paused: false, cyc: 0, lead: 0, restLeft: 0, restTotal: 90, restEnd: 0,
   after: "set", timing: { con: 2, pause: 0, ecc: 2, total: 4 }, sound: true, raf: 0, last: 0,
 };
 try { if (localStorage.getItem("plan.cxsound") === "0") CX.sound = false; } catch (e) {}
@@ -1122,7 +1122,7 @@ function cxPaint() {
     if (on) {
       const C = 2 * Math.PI * 26;
       $("#cx-rtext").textContent = cxFmt(CX.restLeft);
-      $("#cx-rring").setAttribute("stroke-dashoffset", String(C * (1 - CX.restLeft / CX.restTotal)));
+      $("#cx-rring").setAttribute("stroke-dashoffset", String(C * (1 - Math.max(0, Math.min(1, CX.restLeft / CX.restTotal)))));
       $("#cx-rtitle").textContent = L("Rest time", "وقت الراحة");
       let next;
       if (CX.after === "set") next = L("Next: set ", "بعد كده: المجموعة ") + (CX.set + 2) + " " + L("of", "من") + " " + CX.sets.length + " · " + (CX.sets[CX.set + 1] || CX.target) + " " + L("reps", "عدة");
@@ -1149,7 +1149,7 @@ function cxLoop(ts) {
       CX.cyc += dt;
       if (CX.cyc >= CX.timing.total) { CX.cyc -= CX.timing.total; cxRepDone(); }
     } else if (CX.phase === "rest") {
-      CX.restLeft -= dt;
+      CX.restLeft = (CX.restEnd - Date.now()) / 1000;
       const s = Math.ceil(CX.restLeft);
       if (s <= 3 && s > 0 && s !== CX._tick) { CX._tick = s; cxBeep(600, 0.07, 0.05); }
       if (CX.restLeft <= 0) cxRestEnd();
@@ -1172,9 +1172,9 @@ function cxSetComplete() {
   CX.started = false; CX.paused = false;
   cxBeep(980, 0.16, 0.06); cxBuzz([25, 40, 25]);
   if (CX.set + 1 < CX.sets.length) {
-    CX.after = "set"; CX.phase = "rest"; CX.restTotal = 90; CX.restLeft = 90; CX._tick = 0;
+    CX.after = "set"; CX.phase = "rest"; CX.restTotal = 90; CX.restLeft = 90; CX.restEnd = Date.now() + 90000; CX._tick = 0;
   } else if (CX.ei + 1 < P.D[CX.di][2].length) {
-    CX.after = "nextEx"; CX.phase = "rest"; CX.restTotal = 120; CX.restLeft = 120; CX._tick = 0;
+    CX.after = "nextEx"; CX.phase = "rest"; CX.restTotal = 120; CX.restLeft = 120; CX.restEnd = Date.now() + 120000; CX._tick = 0;
   } else {
     CX.after = "end"; CX.phase = "done";
   }
@@ -1204,7 +1204,7 @@ function cxTap(what) {
   if (what === "plus") { cxRepDone(); return cxPaint(); }
   if (what === "setdone") { cxSetComplete(); return cxPaint(); }
   if (what === "skip") { cxRestEnd(); return cxPaint(); }
-  if (what === "add15") { CX.restLeft += 15; CX.restTotal = Math.max(CX.restTotal, CX.restLeft); return cxPaint(); }
+  if (what === "add15") { CX.restEnd += 15000; CX.restLeft = (CX.restEnd - Date.now()) / 1000; CX.restTotal = Math.max(CX.restTotal, CX.restLeft); return cxPaint(); }
   if (what === "prev") { cxGo(CX.di, CX.ei - 1, false); return; }
   if (what === "next") { cxGo(CX.di, CX.ei + 1, false); return; }
   if (what === "video") {
