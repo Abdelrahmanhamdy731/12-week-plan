@@ -181,6 +181,52 @@ td img{width:64px; height:64px; object-fit:cover; border-radius:10px}
   .card{padding:13px 13px}
   .stat b{font-size:22px}
 }
+/* ---------- exercise coach (avatar + counter + rest timer) ---------- */
+.cx-cardtop{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.cx-mini{width:104px;height:78px;flex:0 0 auto;background:radial-gradient(120px 70px at 50% 20%,#16261a,transparent 70%);border:1px solid var(--line);border-radius:12px}
+.cx-mini .f{stroke:#8fd12a}
+.cx-mini .b{stroke:#3d6b1c;opacity:.7}
+.cx-mini .e{stroke:#24384a}
+.cx-go{background:var(--orange);color:#1b0d02}
+#coach{position:fixed;inset:0;z-index:88;background:rgba(3,6,9,.93);display:flex;align-items:flex-end;justify-content:center;padding:0}
+@media(min-width:700px){#coach{align-items:center;padding:18px}}
+.cx-sheet{width:100%;max-width:520px;max-height:100dvh;overflow:auto;-webkit-overflow-scrolling:touch;
+  background:linear-gradient(180deg,#111b26,#080e14);border:1px solid var(--line);border-radius:22px 22px 0 0;
+  padding:14px 14px calc(14px + env(safe-area-inset-bottom,0px));box-shadow:0 -20px 60px -30px #000}
+@media(min-width:700px){.cx-sheet{border-radius:22px}}
+.cx-top{display:flex;align-items:flex-start;gap:10px;margin-bottom:8px}
+.cx-ttl{flex:1;min-width:0}
+.cx-ttl b{display:block;font-family:var(--head);font-size:19px;letter-spacing:.4px;line-height:1.15}
+.cx-ttl span{font-size:12px;color:var(--muted)}
+.cx-x{background:#16222f;border:1px solid var(--line);border-radius:11px;padding:7px 11px;font-weight:800;color:var(--text)}
+.cx-stage{position:relative;background:radial-gradient(420px 240px at 50% 12%,#16281a 0%,#0a1017 70%);
+  border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.cx-stage svg{display:block;width:100%;height:auto}
+.cx-stage .f{stroke:var(--lime)}
+.cx-stage .b{stroke:#4d7d24;opacity:.85}
+.cx-stage .e{stroke:#2a3d50}
+.cx-hud{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px 4px}
+.cx-reps{display:flex;align-items:baseline;gap:4px}
+.cx-reps b{font-family:var(--head);font-size:44px;line-height:.9;color:var(--lime)}
+.cx-reps span{font-family:var(--head);font-size:19px;color:var(--muted)}
+.cx-reps i{font-style:normal;font-size:11.5px;color:var(--muted);margin-inline-start:4px;text-transform:uppercase;letter-spacing:.5px}
+.cx-setinfo{font-size:12px;color:var(--text);background:#0e1a24cc;border:1px solid var(--line);border-radius:999px;padding:3px 9px;width:max-content}
+.cx-phase{position:absolute;bottom:10px;inset-inline-start:12px;font-size:12px;font-weight:800;color:var(--lime);letter-spacing:.4px}
+.cx-tempo{position:absolute;bottom:10px;inset-inline-end:12px;font-size:11.5px;color:var(--dim)}
+.cx-rest{display:flex;align-items:center;gap:12px;background:#101c14;border:1px solid #2c4517;border-radius:16px;padding:11px 12px;margin-top:10px}
+.cx-rest .ring2{position:relative;width:64px;height:64px;flex:0 0 auto}
+.cx-rest .ring2 svg{transform:rotate(-90deg)}
+.cx-rest .ring2 b{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--head);font-size:15px}
+.cx-rest .mid{flex:1;min-width:0}
+.cx-rest .mid b{display:block;font-size:14px}
+.cx-rest .mid span{font-size:12px;color:var(--muted)}
+.cx-rest .mid .row{margin-top:6px}
+.cx-bar{display:flex;gap:8px;margin-top:11px}
+.cx-bar .btn{flex:1;padding:13px 8px;font-size:13.5px}
+.cx-bar .btn.wide{flex:2}
+.cx-foot{display:flex;gap:7px;margin-top:9px;flex-wrap:wrap}
+.cx-foot .btn{flex:1;min-width:72px}
+.cx-done{text-align:center;padding:6px 0 2px;color:var(--lime);font-weight:800;font-size:13.5px}
 </style>
 </head>
 <body>
@@ -270,6 +316,9 @@ td img{width:64px; height:64px; object-fit:cover; border-radius:10px}
     <div class="frame"><div id="p-slot"></div></div>
   </div>
 </div>
+
+<!-- ============ exercise coach ============ -->
+<div id="coach" class="hide"></div>
 
 <div id="toast"><div id="toast-in"></div></div>
 
@@ -674,13 +723,25 @@ function vbtn(url, label) {
 }
 function vTraining() {
   return `<div class="card dim">${L("Same 4-day programme every week. Rest 1.5 minutes between sets.", "نفس برنامج الأيام الأربعة كل أسبوع. الراحة دقيقة ونصف بين المجموعات.")}</div>
+  <div class="card accent" style="border-inline-start-color:var(--orange)">
+    <b>${L("Animated form, a counter that counts with you, and a rest timer", "شكل متحرك للتمرين، عدّاد بيعد معاك، وتايمر راحة")}</b>
+    <div class="dim">${L("Tap Start exercise on any exercise: the figure shows the movement, counts every rep with you, then runs the rest timer between sets.", "دوس ابدأ التمرين على أي تمرين: الشكل بيوضح الحركة، وبيعد كل عدة معاك، وبعدها بيشغّل تايمر الراحة بين المجموعات.")}</div>
+  </div>
   ${P.D.map((d, di) => `<details ${di === 0 ? "open" : ""}>
     <summary><b>${esc(d[0])}</b></summary>
     <div class="row" style="margin:6px 0">${vbtn(d[1], L("Warm-up", "التسخين"))}</div>
     ${d[2].map((x, i) => `<div class="card" style="margin:7px 0;padding:11px 12px">
-      <b dir="ltr" style="display:block">${i + 1}. ${esc(x[0])}</b>
-      <div class="dim">${L("Reps", "العدات")} ${esc(x[1].split(" ").join(" / "))} · ${L("Tempo", "الإيقاع")} ${esc(x[2])}</div>
-      <div class="row" style="margin-top:7px">${vbtn(x[3], L("Video", "الفيديو"))}${x[4] ? vbtn(x[4], L("Alternative", "البديل")) : ""}</div>
+      <div class="cx-cardtop">
+        <div style="min-width:0">
+          <b dir="ltr" style="display:block">${i + 1}. ${esc(x[0])}</b>
+          <div class="dim">${L("Reps", "العدات")} ${esc(x[1].split(" ").join(" / "))} · ${L("Tempo", "الإيقاع")} ${esc(x[2])}</div>
+        </div>
+        ${cxMini(x[0])}
+      </div>
+      <div class="row" style="margin-top:7px">
+        <button class="btn sm cx-go" data-coach="${di}:${i}">⏱ ${L("Start exercise", "ابدأ التمرين")}</button>
+        ${vbtn(x[3], L("Video", "الفيديو"))}${x[4] ? vbtn(x[4], L("Alternative", "البديل")) : ""}
+      </div>
     </div>`).join("")}
     <div class="row">${vbtn(d[3], L("Abs", "البطن"))}${vbtn(d[4], L("Stretching", "الإطالة"))}</div>
   </details>`).join("")}`;
@@ -746,6 +807,440 @@ function vGuide() {
   <h2 class="disp" style="font-size:18px;margin:16px 0 4px">${L("FAQ", "الأسئلة الشائعة")}</h2>
   ${P.F.map((f, i) => `<details><summary>${esc(A.LANG() === "ar" ? f[0] : EN[i][0])}</summary>${esc(A.LANG() === "ar" ? f[1] : EN[i][1])}</details>`).join("")}`;
 }
+
+/* ================= exercise coach: avatar + rep counter + rest timer ================= */
+const CXF = { thigh: 46, shin: 46, torso: 54, ua: 34, fa: 32, head: 11, neck: 8 };
+const CXPOST = {
+  stand: { torsoDir: 0, thigh: 0, knee: 0, ua: 0, elbow: 6, lift: 0 },
+  sit: { torsoDir: 0, thigh: 88, knee: 88, ua: 0, elbow: 6, lift: 0 },
+  lie: { torsoDir: 88, thigh: 82, knee: 82, ua: 0, elbow: 6, lift: 0 },
+};
+/* a = start of the rep, b = end of the rep. Angles are degrees from the downward vertical,
+   positive = forward. elbow/knee bend positive = folding. */
+const CXPAT = {
+  press: { post: "sit", a: { ua: -6, elbow: 100 }, b: { ua: 84, elbow: 8 }, eq: "bench" },
+  bench: { post: "lie", a: { ua: 112, elbow: 104 }, b: { ua: 172, elbow: 8 }, eq: "bench" },
+  fly: { post: "sit", a: { ua: 6, elbow: 34 }, b: { ua: 62, elbow: 16 }, eq: "bench" },
+  shoulder: { post: "sit", a: { ua: 94, elbow: 98 }, b: { ua: 172, elbow: 10 }, eq: "bench" },
+  lateral: { post: "stand", a: { ua: -4, elbow: 8 }, b: { ua: 84, elbow: 10 }, eq: "stand" },
+  frontraise: { post: "stand", a: { ua: 6, elbow: 8 }, b: { ua: 88, elbow: 8 }, eq: "stand" },
+  row: { post: "stand", a: { torsoDir: 54, thigh: 8, knee: 14, ua: 2, elbow: 10 }, b: { torsoDir: 54, thigh: 8, knee: 14, ua: -36, elbow: 104 }, eq: "stand" },
+  curl: { post: "stand", a: { ua: 2, elbow: 8 }, b: { ua: 4, elbow: 140 }, eq: "stand" },
+  triceps: { post: "stand", a: { ua: 168, elbow: 12 }, b: { ua: 168, elbow: 120 }, eq: "stand" },
+  skull: { post: "lie", a: { ua: 170, elbow: 10 }, b: { ua: 166, elbow: 116 }, eq: "bench" },
+  pullover: { post: "lie", a: { ua: 202, elbow: 12 }, b: { ua: 98, elbow: 12 }, eq: "bench" },
+  legpress: { post: "sit", a: { torsoDir: 24, thigh: 74, knee: 74, ua: 22, elbow: 18 }, b: { torsoDir: 24, thigh: 78, knee: 14, ua: 22, elbow: 18 }, eq: "bench" },
+  squat: { post: "stand", a: { torsoDir: 6, thigh: 6, knee: 10, ua: 10, elbow: 16 }, b: { torsoDir: 26, thigh: 84, knee: 78, ua: 72, elbow: 16 }, eq: "rack" },
+  legext: { post: "sit", a: { thigh: 88, knee: 92, ua: -8, elbow: 12 }, b: { thigh: 88, knee: 8, ua: -8, elbow: 12 }, eq: "bench" },
+  deadlift: { post: "stand", a: { torsoDir: 4, thigh: 2, knee: 8, ua: 2, elbow: 6 }, b: { torsoDir: 64, thigh: 22, knee: 20, ua: 2, elbow: 6 }, eq: "stand" },
+  calf: { post: "stand", a: { ua: 4, elbow: 10, lift: 0 }, b: { ua: 4, elbow: 10, lift: 11 }, eq: "rack" },
+};
+
+function cxPattern(name) {
+  const n = String(name || "").toLowerCase();
+  if (/bench press/.test(n)) return "bench";
+  if (/skull/.test(n)) return "skull";
+  if (/pullover/.test(n)) return "pullover";
+  if (/rope overhead|pushdown|triceps/.test(n)) return "triceps";
+  if (/fly|cross over/.test(n)) return "fly";
+  if (/shoulder press/.test(n)) return "shoulder";
+  if (/lateral/.test(n)) return "lateral";
+  if (/cable raise|front raise/.test(n)) return "frontraise";
+  if (/curl/.test(n)) return "curl";
+  if (/t-bar|row/.test(n)) return "row";
+  if (/leg press/.test(n)) return "legpress";
+  if (/leg extension/.test(n)) return "legext";
+  if (/squat/.test(n)) return "squat";
+  if (/deadlift/.test(n)) return "deadlift";
+  if (/calf/.test(n)) return "calf";
+  return "press";
+}
+
+/* forward kinematics: hip at the origin, +x forward, +y down, floor at y = 0 */
+function cxBody(p) {
+  const R = (d) => (d * Math.PI) / 180;
+  const td = R(p.torsoDir || 0);
+  const sh = { x: Math.sin(td) * CXF.torso, y: -Math.cos(td) * CXF.torso };
+  const hd = { x: sh.x + Math.sin(td) * (CXF.head + CXF.neck), y: sh.y - Math.cos(td) * (CXF.head + CXF.neck) };
+  const ua = R(p.ua || 0), ea = ua + R(p.elbow || 0);
+  const el = { x: sh.x + Math.sin(ua) * CXF.ua, y: sh.y + Math.cos(ua) * CXF.ua };
+  const wr = { x: el.x + Math.sin(ea) * CXF.fa, y: el.y + Math.cos(ea) * CXF.fa };
+  const th = R(p.thigh || 0), sa = th - R(p.knee || 0);
+  const kn = { x: Math.sin(th) * CXF.thigh, y: Math.cos(th) * CXF.thigh };
+  const an = { x: kn.x + Math.sin(sa) * CXF.shin, y: kn.y + Math.cos(sa) * CXF.shin };
+  const dy = -an.y - (p.lift || 0);
+  const S = (pt) => ({ x: pt.x, y: pt.y + dy });
+  return { hip: { x: 0, y: dy }, sh: S(sh), hd: S(hd), el: S(el), wr: S(wr), kn: S(kn), an: S(an) };
+}
+
+function cxLerp(p0, p1, f) {
+  const o = {};
+  for (const k in p1) o[k] = typeof p1[k] === "number" ? p0[k] + (p1[k] - p0[k]) * f : p1[k];
+  return o;
+}
+
+function cxFig(patKey, pose, o) {
+  const pat = CXPAT[patKey] || CXPAT.press;
+  const s = o.s, ox = o.ox, oy = o.oy;
+  const b = cxBody(pose);
+  const q = (pt) => [(ox + pt.x * s).toFixed(1), (oy + pt.y * s).toFixed(1)];
+  const ln = (a, c, w, cls, op) =>
+    `<line x1="${a[0]}" y1="${a[1]}" x2="${c[0]}" y2="${c[1]}" stroke-width="${w}" ${cls ? 'class="' + cls + '"' : ""}${op ? ' opacity="' + op + '"' : ""} stroke-linecap="round"/>`;
+  const off = (pt) => ({ x: pt.x - 6, y: pt.y + 1 });
+  let out = "";
+  // equipment behind the body
+  if (pat.eq === "bench") {
+    const a = q({ x: Math.min(b.hip.x, b.sh.x) - 16, y: b.hip.y + 9 });
+    const c = q({ x: Math.max(b.hip.x, b.sh.x) + 14, y: b.hip.y + 9 });
+    out += ln(a, c, Math.max(3, 9 * s), "e");
+    if (pat.post === "sit") {
+      const r1 = q({ x: b.hip.x - 20, y: b.hip.y - 34 }), r2 = q({ x: b.hip.x - 20, y: b.hip.y + 2 });
+      out += ln(r1, r2, Math.max(3, 8 * s), "e");
+    }
+  } else if (pat.eq === "rack") {
+    const a = q({ x: b.hip.x - 36, y: 0 }), c = q({ x: b.hip.x - 36, y: b.sh.y - 10 });
+    out += ln(a, c, Math.max(3, 7 * s), "e");
+  }
+  // far limbs
+  out += ln(q(off(b.hip)), q(off(b.kn)), Math.max(3, 7 * s), "b");
+  out += ln(q(off(b.kn)), q(off(b.an)), Math.max(3, 7 * s), "b");
+  out += ln(q(off(b.sh)), q(off(b.el)), Math.max(2.5, 6 * s), "b");
+  out += ln(q(off(b.el)), q(off(b.wr)), Math.max(2.5, 6 * s), "b");
+  // torso + legs + arm
+  out += ln(q(b.hip), q(b.sh), Math.max(3.5, 8 * s), "f");
+  out += ln(q(b.hip), q(b.kn), Math.max(3.5, 8 * s), "f");
+  out += ln(q(b.kn), q(b.an), Math.max(3.5, 8 * s), "f");
+  out += ln(q(b.an), q({ x: b.an.x + 15, y: b.an.y }), Math.max(3, 6 * s), "f");
+  out += ln(q(b.sh), q(b.el), Math.max(3, 7 * s), "f");
+  out += ln(q(b.el), q(b.wr), Math.max(3, 7 * s), "f");
+  const h = q(b.hd);
+  out += `<circle cx="${h[0]}" cy="${h[1]}" r="${(CXF.head * s).toFixed(1)}" fill="#c9ff3d" opacity=".92"/>`;
+  const w = q(b.wr);
+  out += `<circle cx="${w[0]}" cy="${w[1]}" r="${Math.max(2.2, 4.6 * s).toFixed(1)}" fill="#ff7a29"/>`;
+  return out;
+}
+
+function cxBBox(patKey) {
+  const pat = CXPAT[patKey] || CXPAT.press;
+  const p0 = { ...CXPOST[pat.post], ...pat.a };
+  const p1 = { ...p0, ...pat.b };
+  let minx = 1e9, maxx = -1e9, miny = 1e9, maxy = -1e9;
+  [p0, p1].forEach((p) => {
+    const b = cxBody(p);
+    [b.hip, b.sh, b.hd, b.el, b.wr, b.kn, b.an, { x: b.an.x + 15, y: b.an.y }].forEach((q) => {
+      minx = Math.min(minx, q.x - 14); maxx = Math.max(maxx, q.x + 14);
+      miny = Math.min(miny, q.y - 14); maxy = Math.max(maxy, q.y + 2);
+    });
+  });
+  return { minx, maxx, miny, maxy };
+}
+/* one fixed frame per exercise, fitted to both ends of the rep so the figure never drifts */
+function cxFit(patKey, w, h, floor, cx0) {
+  const bb = cxBBox(patKey);
+  const s = Math.min(w / (bb.maxx - bb.minx), h / (bb.maxy - bb.miny), 0.95);
+  return { s, ox: cx0 - ((bb.minx + bb.maxx) / 2) * s, oy: floor - bb.maxy * s };
+}
+function cxMini(name) {
+  const k = cxPattern(name);
+  const pat = CXPAT[k];
+  const start = { ...CXPOST[pat.post], ...pat.a };
+  return `<svg class="cx-mini" viewBox="0 0 120 84" aria-hidden="true">
+    <line x1="6" y1="78" x2="114" y2="78" stroke="#1d2a38" stroke-width="2"/>
+    ${cxFig(k, start, cxFit(k, 110, 72, 80, 60))}
+  </svg>`;
+}
+
+/* ---------------- audio + haptics ---------------- */
+let CXAC = null;
+function cxBeep(freq, dur, vol, type) {
+  if (!CX.sound) return;
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    CXAC = CXAC || new AC();
+    if (CXAC.state === "suspended") CXAC.resume();
+    const o = CXAC.createOscillator(), g = CXAC.createGain();
+    o.type = type || "sine";
+    o.frequency.value = freq;
+    g.gain.value = vol == null ? 0.05 : vol;
+    o.connect(g); g.connect(CXAC.destination);
+    const t = CXAC.currentTime;
+    g.gain.exponentialRampToValueAtTime(0.0001, t + (dur || 0.08));
+    o.start(t); o.stop(t + (dur || 0.08) + 0.02);
+  } catch (e) {}
+}
+function cxBuzz(ms) { try { if (navigator.vibrate) navigator.vibrate(ms || 18); } catch (e) {} }
+
+/* ---------------- state ---------------- */
+const CX = {
+  open: false, di: 0, ei: 0, set: 0, reps: 0, target: 12, sets: [12], pat: "press",
+  phase: "idle", started: false, paused: false, cyc: 0, lead: 0, restLeft: 0, restTotal: 90,
+  after: "set", timing: { con: 2, pause: 0, ecc: 2, total: 4 }, sound: true, raf: 0, last: 0,
+};
+try { if (localStorage.getItem("plan.cxsound") === "0") CX.sound = false; } catch (e) {}
+
+function cxEx(di, ei) { return P.D[di][2][ei]; }
+function cxSets(ex) { return String(ex[1]).split(/[^\d]+/).filter(Boolean).map(Number).filter((n) => n > 0); }
+function cxTiming(ex) {
+  const d = String(ex[2] || "").split("").map(Number).filter((n) => !isNaN(n));
+  const ecc = Math.min(6, Math.max(1, d[0] || 2));
+  const pause = Math.min(3, Math.max(0, d[1] || 0));
+  const con = Math.min(6, Math.max(1, d[2] || 2));
+  return { ecc, pause, con, total: ecc + pause + con };
+}
+const cxFmt = (sec) => {
+  const s = Math.max(0, Math.ceil(sec));
+  return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+};
+
+/* ---------------- sheet ---------------- */
+function cxShell() {
+  const C = 2 * Math.PI * 26;
+  $("#coach").innerHTML = `<div class="cx-sheet" role="dialog" aria-modal="true" aria-label="exercise">
+  <div class="cx-top">
+    <div class="cx-ttl"><b id="cx-name" dir="ltr">—</b><span id="cx-sub">—</span></div>
+    <button class="cx-x" data-cx="close" aria-label="close">✕</button>
+  </div>
+  <div class="cx-stage">
+    <div class="cx-hud">
+      <div class="cx-reps"><b id="cx-rep">0</b><span id="cx-target">/ 12</span><i id="cx-unit"></i></div>
+      <div class="cx-setinfo" id="cx-setinfo">—</div>
+    </div>
+    <svg viewBox="0 0 220 168" aria-hidden="true">
+      <line x1="8" y1="152" x2="212" y2="152" stroke="#1d2a38" stroke-width="2"/>
+      <g id="cx-fig"></g>
+    </svg>
+    <div class="cx-phase" id="cx-phase"></div>
+    <div class="cx-tempo" id="cx-tempo"></div>
+  </div>
+  <div class="cx-rest hide" id="cx-rest">
+    <div class="ring2">
+      <svg width="64" height="64" viewBox="0 0 64 64">
+        <circle cx="32" cy="32" r="26" fill="none" stroke="#25361a" stroke-width="6"></circle>
+        <circle id="cx-rring" cx="32" cy="32" r="26" fill="none" stroke="#c9ff3d" stroke-width="6"
+          stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="0"></circle>
+      </svg>
+      <b id="cx-rtext">01:30</b>
+    </div>
+    <div class="mid"><b id="cx-rtitle"></b><span id="cx-rnext"></span>
+      <div class="row">
+        <button class="btn ghost sm" data-cx="add15">+15s</button>
+        <button class="btn ghost sm" data-cx="skip">${L("Skip rest", "تخطي الراحة")}</button>
+      </div>
+    </div>
+  </div>
+  <div class="cx-bar">
+    <button class="btn wide" id="cx-start" data-cx="start">▶ ${L("Start", "ابدأ")}</button>
+    <button class="btn ghost" data-cx="plus">+ ${L("Rep", "عدة")}</button>
+    <button class="btn ghost" data-cx="setdone">${L("Set done", "خلصت المجموعة")}</button>
+  </div>
+  <div class="cx-foot">
+    <button class="btn ghost sm" data-cx="prev">‹ ${L("Previous", "السابق")}</button>
+    <button class="btn ghost sm" data-cx="video">▶ ${L("Video", "الفيديو")}</button>
+    <button class="btn ghost sm" id="cx-snd" data-cx="sound">${CX.sound ? "🔊" : "🔇"}</button>
+    <button class="btn ghost sm" data-cx="next">${L("Next", "التالي")} ›</button>
+  </div>
+</div>`;
+}
+
+function cxOpen(di, ei) {
+  CX.open = true; CX.di = di; CX.ei = ei; CX.set = 0; CX.reps = 0;
+  CX.started = false; CX.paused = false; CX.phase = "idle"; CX.cyc = 0; CX.lead = 0;
+  const ex = cxEx(di, ei);
+  CX.sets = cxSets(ex); CX.target = CX.sets[0] || 12;
+  CX.timing = cxTiming(ex); CX.pat = cxPattern(ex[0]); CX.after = "set";
+  cxShell();
+  $("#coach").classList.remove("hide");
+  document.body.style.overflow = "hidden";
+  cxPaint();
+  CX.last = 0;
+  cancelAnimationFrame(CX.raf);
+  CX.raf = requestAnimationFrame(cxLoop);
+}
+
+function cxClose() {
+  CX.open = false;
+  cancelAnimationFrame(CX.raf);
+  $("#coach").classList.add("hide");
+  $("#coach").innerHTML = "";
+  document.body.style.overflow = "";
+}
+
+function cxGo(di, ei, auto) {
+  if (ei < 0 || ei >= P.D[di][2].length) return;
+  CX.di = di; CX.ei = ei; CX.set = 0; CX.reps = 0; CX.cyc = 0;
+  const ex = cxEx(di, ei);
+  CX.sets = cxSets(ex); CX.target = CX.sets[0] || 12;
+  CX.timing = cxTiming(ex); CX.pat = cxPattern(ex[0]);
+  CX.started = !!auto; CX.paused = false; CX.phase = auto ? "lead" : "idle"; CX.lead = 3;
+  if (auto) cxBeep(660, 0.09, 0.05);
+  cxPaint();
+}
+
+function cxPoseNow() {
+  const pat = CXPAT[CX.pat] || CXPAT.press;
+  const p0 = { ...CXPOST[pat.post], ...pat.a };
+  const p1 = { ...p0, ...pat.b };
+  if (!CX.started || CX.phase !== "work") return p0;
+  const T = CX.timing, t = CX.cyc;
+  let f;
+  if (t < T.con) f = t / T.con;
+  else if (t < T.con + T.pause) f = 1;
+  else f = 1 - (t - T.con - T.pause) / T.ecc;
+  f = Math.max(0, Math.min(1, f));
+  f = f < 0.5 ? 2 * f * f : 1 - Math.pow(-2 * f + 2, 2) / 2;
+  return cxLerp(p0, p1, f);
+}
+
+function cxPaint() {
+  if (!CX.open || !$("#cx-fig")) return;
+  const ex = cxEx(CX.di, CX.ei);
+  $("#cx-name").textContent = ex[0];
+  $("#cx-sub").innerHTML = '<span dir="ltr" style="unicode-bidi:isolate">' + esc(P.D[CX.di][0]) + "</span> · " +
+    '<span style="unicode-bidi:isolate">' + L("exercise ", "تمرين ") + (CX.ei + 1) + " " + L("of", "من") + " " + P.D[CX.di][2].length + "</span>";
+  $("#cx-fig").innerHTML = cxFig(CX.pat, cxPoseNow(), cxFit(CX.pat, 192, 138, 150, 110));
+  $("#cx-rep").textContent = CX.reps;
+  $("#cx-target").textContent = "/ " + CX.target;
+  $("#cx-unit").textContent = L("reps", "عدة");
+  $("#cx-setinfo").textContent = L("Set ", "المجموعة ") + (CX.set + 1) + " " + L("of", "من") + " " + CX.sets.length + " · " + CX.target + " " + L("reps", "عدة");
+  $("#cx-tempo").textContent = L("tempo ", "إيقاع ") + String(ex[2] || "");
+  const ph = $("#cx-phase");
+  if (CX.phase === "rest") ph.textContent = L("Rest", "راحة");
+  else if (CX.phase === "lead") ph.textContent = L("Get set ", "استعد ") + Math.max(1, Math.ceil(CX.lead));
+  else if (CX.phase === "done") ph.textContent = L("Done 💪", "خلصت 💪");
+  else if (!CX.started) ph.textContent = L("Press Start", "دوس ابدأ");
+  else if (CX.paused) ph.textContent = L("Paused", "متوقف");
+  else ph.textContent = L("Counting with you", "بيعد معاك");
+  const startBtn = $("#cx-start");
+  if (startBtn) startBtn.innerHTML = (CX.started && !CX.paused && CX.phase !== "done")
+    ? "⏸ " + L("Pause", "وقّف")
+    : "▶ " + (CX.started ? L("Resume", "كمّل") : L("Start", "ابدأ"));
+  const rp = $("#cx-rest");
+  if (rp) {
+    const on = CX.phase === "rest";
+    rp.classList.toggle("hide", !on);
+    if (on) {
+      const C = 2 * Math.PI * 26;
+      $("#cx-rtext").textContent = cxFmt(CX.restLeft);
+      $("#cx-rring").setAttribute("stroke-dashoffset", String(C * (1 - CX.restLeft / CX.restTotal)));
+      $("#cx-rtitle").textContent = L("Rest time", "وقت الراحة");
+      let next;
+      if (CX.after === "set") next = L("Next: set ", "بعد كده: المجموعة ") + (CX.set + 2) + " " + L("of", "من") + " " + CX.sets.length + " · " + (CX.sets[CX.set + 1] || CX.target) + " " + L("reps", "عدة");
+      else if (CX.after === "nextEx") next = L("Next: ", "بعد كده: ") + (P.D[CX.di][2][CX.ei + 1] || ["—"])[0];
+      else next = L("Last set of the last exercise", "آخر مجموعة في آخر تمرين");
+      $("#cx-rnext").textContent = next;
+    }
+  }
+  const snd = $("#cx-snd");
+  if (snd) snd.textContent = CX.sound ? "🔊" : "🔇";
+}
+
+function cxLoop(ts) {
+  if (!CX.open) return;
+  const dt = CX.last ? Math.min(0.12, (ts - CX.last) / 1000) : 0;
+  CX.last = ts;
+  if (CX.started && !CX.paused) {
+    if (CX.phase === "lead") {
+      const before = Math.ceil(CX.lead);
+      CX.lead -= dt;
+      if (Math.ceil(CX.lead) !== before && CX.lead > 0) cxBeep(520, 0.06, 0.04);
+      if (CX.lead <= 0) { CX.phase = "work"; CX.cyc = 0; cxBeep(880, 0.12, 0.06); }
+    } else if (CX.phase === "work") {
+      CX.cyc += dt;
+      if (CX.cyc >= CX.timing.total) { CX.cyc -= CX.timing.total; cxRepDone(); }
+    } else if (CX.phase === "rest") {
+      CX.restLeft -= dt;
+      const s = Math.ceil(CX.restLeft);
+      if (s <= 3 && s > 0 && s !== CX._tick) { CX._tick = s; cxBeep(600, 0.07, 0.05); }
+      if (CX.restLeft <= 0) cxRestEnd();
+    }
+  }
+  cxPaint();
+  CX.raf = requestAnimationFrame(cxLoop);
+}
+
+function cxRepDone() {
+  if (CX.reps < CX.target) {
+    CX.reps++;
+    cxBeep(760, 0.05, 0.045);
+    cxBuzz(15);
+  }
+  if (CX.reps >= CX.target) cxSetComplete();
+}
+
+function cxSetComplete() {
+  CX.started = false; CX.paused = false;
+  cxBeep(980, 0.16, 0.06); cxBuzz([25, 40, 25]);
+  if (CX.set + 1 < CX.sets.length) {
+    CX.after = "set"; CX.phase = "rest"; CX.restTotal = 90; CX.restLeft = 90; CX._tick = 0;
+  } else if (CX.ei + 1 < P.D[CX.di][2].length) {
+    CX.after = "nextEx"; CX.phase = "rest"; CX.restTotal = 120; CX.restLeft = 120; CX._tick = 0;
+  } else {
+    CX.after = "end"; CX.phase = "done";
+  }
+}
+
+function cxRestEnd() {
+  if (CX.after === "set") {
+    CX.set++;
+    CX.target = CX.sets[CX.set] || CX.target;
+    CX.reps = 0; CX.cyc = 0; CX.phase = "lead"; CX.lead = 3; CX.started = true; CX.paused = false;
+    cxBeep(880, 0.14, 0.06); cxBuzz(30);
+  } else if (CX.after === "nextEx") {
+    cxGo(CX.di, CX.ei + 1, true);
+  } else {
+    CX.phase = "done"; CX.started = false;
+  }
+}
+
+function cxTap(what) {
+  if (what === "close") return cxClose();
+  if (what === "start") {
+    if (CX.phase === "done") { CX.set = 0; CX.reps = 0; CX.phase = "idle"; CX.started = false; }
+    if (!CX.started) { CX.started = true; CX.paused = false; if (CX.phase === "idle") { CX.phase = "lead"; CX.lead = 3; } cxBeep(700, 0.06, 0.04); }
+    else CX.paused = !CX.paused;
+    return cxPaint();
+  }
+  if (what === "plus") { cxRepDone(); return cxPaint(); }
+  if (what === "setdone") { cxSetComplete(); return cxPaint(); }
+  if (what === "skip") { cxRestEnd(); return cxPaint(); }
+  if (what === "add15") { CX.restLeft += 15; CX.restTotal = Math.max(CX.restTotal, CX.restLeft); return cxPaint(); }
+  if (what === "prev") { cxGo(CX.di, CX.ei - 1, false); return; }
+  if (what === "next") { cxGo(CX.di, CX.ei + 1, false); return; }
+  if (what === "video") {
+    const ex = cxEx(CX.di, CX.ei);
+    const id = ytId(ex[3]);
+    if (id) playById(id, ex[0]);
+    return;
+  }
+  if (what === "sound") {
+    CX.sound = !CX.sound;
+    try { localStorage.setItem("plan.cxsound", CX.sound ? "1" : "0"); } catch (e) {}
+    if (CX.sound) cxBeep(760, 0.07, 0.05);
+    return cxPaint();
+  }
+}
+
+document.addEventListener("click", (e) => {
+  const go = e.target.closest("[data-coach]");
+  if (go) {
+    const [di, ei] = String(go.dataset.coach).split(":").map(Number);
+    e.preventDefault();
+    cxOpen(di, ei);
+    return;
+  }
+  const act = e.target.closest("[data-cx]");
+  if (act && CX.open) { e.preventDefault(); cxTap(act.dataset.cx); }
+});
+
+document.addEventListener("keydown", (e) => {
+  if (!CX.open) return;
+  if (e.key === "Escape") cxClose();
+  if (e.key === " " || e.key === "Enter") { e.preventDefault(); cxTap("start"); }
+});
+
+A.cxOpen = cxOpen;
+A.cxClose = cxClose;
 
 A.playById = playById; A.stopVideo = stopVideo;
 A.vFood = vFood; A.vTraining = vTraining; A.vRecipes = vRecipes; A.vGuide = vGuide;
